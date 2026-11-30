@@ -230,8 +230,10 @@
     </div><p class="muted">Vert ≥ 87 % (niveau examen : 35/40) · Orange ≥ 60 % · Rouge en dessous.</p></div>
     ${ex.length ? historyTable(ex.slice().reverse(), 'Historique des examens') : ''}
     <div class="center"><button class="btn btn-ghost" id="reset">Réinitialiser ma progression</button></div>`;
-    document.getElementById('reset').onclick = () => {
-      if (confirm('Effacer toute ta progression ? Cette action est irréversible.')) { db = blank(); db.situ = {}; db.plan = { start: null, exam: null, done: {} }; save(); router(); }
+    const rb = document.getElementById('reset'); let armed = false;
+    rb.onclick = () => {
+      if (!armed) { armed = true; rb.textContent = 'Clique à nouveau pour tout effacer (irréversible)'; rb.classList.add('btn-warn'); return; }
+      { db = blank(); db.situ = {}; db.plan = { start: null, exam: null, done: {} }; save(); router(); }
     };
   }
 
@@ -398,7 +400,6 @@
         </div></div>`;
       $app.querySelectorAll('.choice').forEach(b => b.onclick = () => toggle(+b.dataset.ci));
       document.getElementById('validate').onclick = onValidate;
-      document.getElementById('quit').onclick = e => { if (!confirm('Quitter la série en cours ?')) e.preventDefault(); };
       if (mode === 'exam') {
         st.left = EXAM_TIME; tick();
         timer = setInterval(() => { st.left--; tick(); if (st.left <= 0) { stopTimer(); onValidate(); } }, 1000);
