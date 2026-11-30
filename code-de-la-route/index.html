@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Route Révision</title>
+  <meta name="description" content="Révise le code de la route : entraînement par thème, examens blancs de 40 questions, fiches de cours et statistiques.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23d6001c'/><circle cx='50' cy='50' r='34' fill='white'/><text x='50' y='64' font-size='38' font-family='Arial' font-weight='700' text-anchor='middle'>50</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><span class="logo">🚗</span><span>Code<b>Route</b></span></a>
+    <button class="icon-btn menu-btn" id="menuToggle" aria-label="Menu">☰</button>
+    <nav class="nav">
+      <a href="#/" data-r="home">Accueil</a>
+      <a href="#/themes" data-r="themes">Thèmes</a>
+      <a href="#/panneaux" data-r="panneaux">Panneaux</a>
+      <a href="#/examen" data-r="examen">Examen blanc</a>
+      <a href="#/erreurs" data-r="erreurs">Erreurs</a>
+      <a href="#/stats" data-r="stats">Stats</a>
+    </nav>
+    <button class="icon-btn" id="themeToggle" aria-label="Changer de thème">🌓</button>
+  </header>
+  <main id="app" class="container"></main>
+  <footer class="footer container">
+    <p>Outil de révision non officiel. Les règles évoluent : vérifie toujours sur <a href="https://www.securite-routiere.gouv.fr" target="_blank" rel="noopener">securite-routiere.gouv.fr</a>. Ta progression est enregistrée dans ce navigateur.</p>
+  </footer>
+  <script src="js/signs.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
