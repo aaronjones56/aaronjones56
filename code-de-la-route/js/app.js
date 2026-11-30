@@ -10,6 +10,7 @@
   const blank = () => ({ q: {}, exams: [], sessions: [] });
   let db;
   try { db = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { db = blank(); }
+  db.situ = db.situ || {}; db.plan = db.plan || { start: null, exam: null, done: {} };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* mode privé */ } };
 
   function record(q, ok) {
@@ -43,8 +44,8 @@
   }
 
   /* ---------- Navigation ---------- */
-  let timer = null;
-  const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
+  let timer = null, player = null;
+  const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } if (player) { player.destroy(); player = null; } };
   function setActiveNav(route) {
     document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.dataset.r === route));
   }
@@ -63,6 +64,9 @@
       case 'erreurs': return viewErrors();
       case 'stats': return viewStats();
       case 'panneaux': return viewSigns();
+      case 'situations': return viewSituations();
+      case 'situation': return viewSituation(arg);
+      case 'programme': return viewPlan();
       default: return viewHome();
     }
   }
@@ -88,7 +92,8 @@
         <p>${Q.length} questions conformes aux 10 thèmes officiels de l'ETG, des examens blancs chronométrés et des fiches de cours illustrées.</p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="#/examen">🎯 Lancer un examen blanc</a>
-          <a class="btn btn-ghost btn-lg" href="#/themes">📚 S'entraîner par thème</a>
+          <a class="btn btn-ghost btn-lg" href="#/situations">🎬 Mises en situation</a>
+          <a class="btn btn-ghost btn-lg" href="#/programme">📅 Mon programme 4 semaines</a>
         </div>
       </div>
       <div class="hero-signs">${['stop', 'cedez', 'prioritaire', 'limite50', 'sensInterdit', 'obligationDroite'].map(window.renderSign).join('')}</div>
@@ -225,8 +230,115 @@
     ${ex.length ? historyTable(ex.slice().reverse(), 'Historique des examens') : ''}
     <div class="center"><button class="btn btn-ghost" id="reset">Réinitialiser ma progression</button></div>`;
     document.getElementById('reset').onclick = () => {
-      if (confirm('Effacer toute ta progression ? Cette action est irréversible.')) { db = blank(); save(); router(); }
+      if (confirm('Effacer toute ta progression ? Cette action est irréversible.')) { db = blank(); db.situ = {}; db.plan = { start: null, exam: null, done: {} }; save(); router(); }
     };
+  }
+
+  /* ---------- Mises en situation ---------- */
+  const SIT = window.SITUATIONS;
+  function viewSituations() {
+    const done = SIT.filter(s => db.situ[s.id] != null).length, ok = SIT.filter(s => db.situ[s.id]).length;
+    $app.innerHTML = `<h1 class="page-title">🎬 Mises en situation</h1>
+    <p class="lead">Des scènes animées comme une vidéo : la scène se fige au moment de décider, tu réponds, puis tu vois la suite avec le bon comportement.</p>
+    <div class="mini-stats card"><div><b>${done}/${SIT.length}</b><span>vues</span></div><div><b>${ok}</b><span>réussies</span></div><div><b>${done ? Math.round(ok / done * 100) + '%' : '–'}</b><span>réussite</span></div></div>
+    <div class="situ-grid">${SIT.map((s, i) => `<a class="situ-card" href="#/situation/${s.id}">
+      <div class="situ-thumb"><canvas data-i="${i}"></canvas><span class="play-badge">▶</span>
+      ${db.situ[s.id] != null ? `<span class="pill ${db.situ[s.id] ? 'ok' : 'ko'} situ-status">${db.situ[s.id] ? '✓ Réussie' : '✗ À revoir'}</span>` : ''}</div>
+      <div class="situ-info"><span class="tag">${TH[s.theme].icon} ${TH[s.theme].name}</span><h3>${i + 1}. ${s.title}</h3></div></a>`).join('')}</div>`;
+    $app.querySelectorAll('canvas[data-i]').forEach(cv => {
+      const s = SIT[+cv.dataset.i]; const p = window.SceneEngine.createPlayer(cv, s); p.seek(s.qAt * .7);
+    });
+  }
+
+  function viewSituation(id) {
+    const idx = SIT.findIndex(s => s.id === id); if (idx < 0) { location.hash = '#/situations'; return; }
+    const s = SIT[idx], next = SIT[idx + 1];
+    $app.innerHTML = `<a class="back" href="#/situations">← Toutes les situations</a>
+    <div class="video card">
+      <div class="video-head"><span class="tag">${TH[s.theme].icon} ${TH[s.theme].name}</span><h1>${idx + 1}. ${s.title}</h1><span class="counter">${idx + 1}/${SIT.length}</span></div>
+      <div class="screen"><canvas id="scene"></canvas><button class="big-play" id="bigPlay">▶</button></div>
+      <div class="controls"><button class="icon-btn" id="pp">▶</button><div class="seek"><i id="prog"></i><b id="qmark" style="left:${s.qAt / s.dur * 100}%"></b></div><button class="icon-btn" id="replay" title="Revoir">↺</button></div>
+      <div id="qzone"></div>
+    </div>`;
+    const cv = document.getElementById('scene');
+    player = window.SceneEngine.createPlayer(cv, s);
+    const prog = document.getElementById('prog'), pp = document.getElementById('pp'), big = document.getElementById('bigPlay');
+    player.onTime = t => { prog.style.width = (t / s.dur * 100) + '%'; };
+    let phase = 'intro'; // intro -> question -> answered
+    const order = shuffle(s.c.map((_, i) => i)); let sel = [];
+    function go() {
+      big.style.display = 'none'; pp.textContent = '⏸';
+      const to = phase === 'answered' ? s.dur : s.qAt;
+      if (player.t >= to - .01) { if (phase === 'answered') player.seek(0); else return; }
+      player.play(to, () => { pp.textContent = '▶'; if (phase === 'intro') askQuestion(); else big.style.display = ''; big.textContent = '↺'; });
+    }
+    pp.onclick = () => { if (player.playing) { player.pause(); pp.textContent = '▶'; } else go(); };
+    big.onclick = go;
+    document.getElementById('replay').onclick = () => { player.pause(); player.seek(0); go(); };
+    function askQuestion() {
+      if (phase !== 'intro') return; phase = 'question';
+      document.getElementById('qzone').innerHTML = `<div class="situ-q"><div class="pause-flag">⏸ La scène est figée — à toi de décider</div>
+        <h2 class="q-text">${esc(s.q)}</h2><p class="hint">${s.a.length > 1 ? 'Plusieurs bonnes réponses' : 'Une seule bonne réponse'}</p>
+        <div class="choices">${order.map((ci, pos) => `<button class="choice" data-ci="${ci}"><span class="letter">${LETTERS[pos]}</span><span>${esc(s.c[ci])}</span></button>`).join('')}</div>
+        <div id="feedback"></div><div class="quiz-actions"><button class="btn btn-primary btn-lg" id="validate" disabled>Valider</button></div></div>`;
+      $app.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+        if (phase !== 'question') return; const ci = +b.dataset.ci, k = sel.indexOf(ci); k >= 0 ? sel.splice(k, 1) : sel.push(ci);
+        b.classList.toggle('selected'); document.getElementById('validate').disabled = !sel.length;
+      });
+      document.getElementById('validate').onclick = validate;
+      document.getElementById('qzone').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function validate() {
+      if (phase === 'answered') return;
+      phase = 'answered';
+      const ok = sameSet(sel, s.a); db.situ[s.id] = ok; save();
+      $app.querySelectorAll('.choice').forEach(b => { const ci = +b.dataset.ci; if (s.a.includes(ci)) b.classList.add('correct'); else if (sel.includes(ci)) b.classList.add('wrong'); b.disabled = true; });
+      document.getElementById('feedback').innerHTML = `<div class="feedback ${ok ? 'ok' : 'ko'}"><b>${ok ? '✅ Bonne réponse !' : '❌ Mauvaise réponse'}</b><p>${esc(s.e)}</p></div>`;
+      document.querySelector('.situ-q .quiz-actions').innerHTML = `<button class="btn btn-ghost" id="suite">▶ Voir la suite de la scène</button>${next ? `<a class="btn btn-primary" href="#/situation/${next.id}">Situation suivante →</a>` : '<a class="btn btn-primary" href="#/situations">Terminer</a>'}`;
+      document.getElementById('suite').onclick = () => { cv.scrollIntoView({ behavior: 'smooth', block: 'center' }); go(); };
+      go();
+    }
+  }
+
+  /* ---------- Programme 4 semaines ---------- */
+  function planDays() {
+    const T = (k, extra) => [{ l: `📖 Cours : ${TH[k].name}`, h: '#/cours/' + k }, { l: `✏️ Série : ${TH[k].name}`, h: '#/train/' + k }].concat(extra || []);
+    const exam = { l: '🎯 Examen blanc', h: '#/examen' }, errs = { l: '🔁 Revoir mes erreurs', h: '#/erreurs' }, situ = { l: '🎬 3 mises en situation', h: '#/situations' }, signsT = { l: '🚸 Quiz des panneaux', h: '#/panneaux' };
+    const d = [
+      T('C', [signsT]), [{ l: '✏️ Série : Circulation (2e passage)', h: '#/train/C' }, situ, signsT], T('D'), T('R', [situ]), T('U', [situ]), [exam, errs, { l: '📊 Analyse tes thèmes faibles', h: '#/stats' }], [signsT, errs],
+      T('N'), T('P'), T('A', [situ]), T('M', [signsT]), T('S'), T('E', [situ]), [exam, errs],
+    ];
+    for (let i = 15; i <= 21; i++) d.push([exam, errs, { l: '📊 Série sur ton thème le plus faible', h: '#/stats' }, situ]);
+    for (let i = 22; i <= 27; i++) d.push([exam, { l: '🎯 2e examen blanc', h: '#/examen' }, errs]);
+    d.push([exam, { l: '😌 Révision légère des fiches, repos et bonne nuit !', h: '#/themes' }]);
+    return d;
+  }
+  function viewPlan() {
+    const days = planDays(), p = db.plan;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const cur = p.start ? Math.floor((today - new Date(p.start)) / 864e5) + 1 : 1;
+    const doneN = Object.values(p.done).filter(Boolean).length;
+    const left = p.exam ? Math.ceil((new Date(p.exam) - today) / 864e5) : null;
+    $app.innerHTML = `<h1 class="page-title">📅 Programme 4 semaines</h1>
+    <p class="lead">Un plan jour par jour pour être prêt en 28 jours. Environ 45 à 60 minutes par jour.</p>
+    <div class="card plan-setup">
+      <label>Date de début <input type="date" id="pStart" value="${p.start || ''}"></label>
+      <label>Date de l'examen <input type="date" id="pExam" value="${p.exam || ''}"></label>
+      <div class="plan-kpi"><b>${left != null ? (left >= 0 ? 'J-' + left : 'Passé') : '–'}</b><span>avant l'examen</span></div>
+      <div class="plan-kpi"><b>${doneN}/28</b><span>jours validés</span></div>
+    </div>
+    ${!p.start ? `<div class="center"><button class="btn btn-primary btn-lg" id="startNow">🚀 Commencer aujourd'hui</button></div>` : ''}
+    <div class="bar"><i style="width:${doneN / 28 * 100}%"></i></div>
+    ${['Semaine 1 — Les bases', 'Semaine 2 — Tous les thèmes', 'Semaine 3 — Examens quotidiens', 'Semaine 4 — Sprint final'].map((w, wi) => `
+      <h2 class="section-title">${w}</h2><div class="plan-grid">
+      ${days.slice(wi * 7, wi * 7 + 7).map((tasks, j) => { const n = wi * 7 + j + 1; return `<div class="card day ${p.done[n] ? 'done' : ''} ${p.start && n === cur ? 'today' : ''}">
+        <div class="day-head"><b>Jour ${n}</b>${p.start && n === cur ? '<span class="pill ok">Aujourd\'hui</span>' : ''}<label class="chk"><input type="checkbox" data-d="${n}" ${p.done[n] ? 'checked' : ''}> Fait</label></div>
+        <ul>${tasks.map(t => `<li><a href="${t.h}">${t.l}</a></li>`).join('')}</ul></div>`; }).join('')}</div>`).join('')}
+    <div class="card tip"><b>Conseils pour réussir en 4 semaines :</b> fais au moins 1 examen blanc par jour dès la semaine 3. Vise des scores ≥ 37/40 avant de te présenter. Relis systématiquement les explications de tes erreurs, c'est là que tu progresses le plus.</div>`;
+    const upd = () => { p.start = document.getElementById('pStart').value || null; p.exam = document.getElementById('pExam').value || null; save(); viewPlan(); };
+    document.getElementById('pStart').onchange = upd; document.getElementById('pExam').onchange = upd;
+    const sn = document.getElementById('startNow'); if (sn) sn.onclick = () => { const d = new Date(); p.start = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); if (!p.exam) { const e = new Date(d.getTime() + 28 * 864e5); p.exam = e.toISOString().slice(0, 10); } save(); viewPlan(); };
+    $app.querySelectorAll('[data-d]').forEach(c => c.onchange = () => { p.done[c.dataset.d] = c.checked; save(); viewPlan(); });
   }
 
   /* ---------- Moteur de quiz ---------- */

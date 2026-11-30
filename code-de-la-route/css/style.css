@@ -241,3 +241,44 @@ figcaption { font-size: .84rem; margin-top: 6px; color: var(--text); }
 
 .footer { padding: 24px 16px 40px; color: var(--muted); font-size: .85rem; text-align: center; border-top: 1px solid var(--border); }
 .sign { display: block; }
+
+/* Mises en situation */
+.situ-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.situ-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); text-decoration: none; color: var(--text); transition: transform .15s, border-color .15s; }
+.situ-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+.situ-thumb { position: relative; aspect-ratio: 16/9; background: #222; }
+.situ-thumb canvas { width: 100%; height: 100%; display: block; }
+.play-badge { position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; font-size: 1.4rem; }
+.situ-status { position: absolute; top: 10px; right: 10px; }
+.situ-info { padding: 12px 16px 16px; }
+.situ-info h3 { margin: 8px 0 0; font-size: 1.02rem; }
+.video { max-width: 980px; margin: 0 auto; padding: 18px; }
+.video-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.video-head h1 { font-size: 1.3rem; margin: 0; flex: 1; }
+.screen { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 16/9; }
+.screen canvas { width: 100%; height: 100%; display: block; }
+.big-play { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; border: 0; background: rgba(47,91,234,.92); color: #fff; font-size: 2rem; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.seek { position: relative; flex: 1; height: 8px; background: var(--surface-2); border-radius: 99px; }
+.seek i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--primary); border-radius: 99px; }
+.seek b { position: absolute; top: -4px; width: 4px; height: 16px; background: var(--warn); border-radius: 2px; }
+.situ-q { margin-top: 18px; animation: pop .3s; }
+.pause-flag { display: inline-block; background: var(--warn-soft); color: var(--text); font-weight: 700; padding: 6px 12px; border-radius: 99px; font-size: .88rem; }
+.situ-q .quiz-actions { gap: 10px; flex-wrap: wrap; }
+
+/* Programme */
+.plan-setup { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.plan-setup label { display: flex; flex-direction: column; font-weight: 600; font-size: .88rem; color: var(--muted); gap: 4px; }
+.plan-setup input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+.plan-kpi b { display: block; font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+.plan-kpi span { color: var(--muted); font-size: .85rem; }
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.day { margin: 0; padding: 16px; }
+.day.done { background: var(--ok-soft); border-color: var(--ok); }
+.day.today { outline: 3px solid var(--primary); }
+.day-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.day-head .chk { margin-left: auto; font-size: .85rem; color: var(--muted); display: flex; gap: 4px; align-items: center; cursor: pointer; }
+.day ul { margin: 0; padding-left: 0; list-style: none; }
+.day li { margin: 5px 0; font-size: .9rem; }
+.day a { text-decoration: none; color: var(--text); }
+.day a:hover { color: var(--primary); }
