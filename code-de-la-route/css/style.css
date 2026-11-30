@@ -287,3 +287,10 @@ figcaption { font-size: .84rem; margin-top: 6px; color: var(--text); }
 .memo td:last-child { text-align: right; color: var(--primary); }
 .nav a { padding: 8px 10px; font-size: .9rem; }
 @media (max-width: 1100px) { .menu-btn { display: block; } .nav { display: none; position: absolute; top: 61px; left: 0; right: 0; flex-direction: column; background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 16px 16px; } body.menu-open .nav { display: flex; } }
+.fines-tools input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); margin-bottom: 12px; }
+.fines-tools .filter { flex-wrap: wrap; margin: 0; }
+.scroll { overflow-x: auto; }
+.fines .pts { font-weight: 800; color: var(--primary); text-align: center; }
+.fines a { white-space: nowrap; }
+@media (max-width: 700px) { .stack thead { display: none; } .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--border); } .stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 6px; text-align: right; } .stack td::before { content: attr(data-l); color: var(--muted); font-weight: 600; text-align: left; } .fines .pts { text-align: right; } }
+[hidden] { display: none !important; }

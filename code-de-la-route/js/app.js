@@ -68,6 +68,7 @@
       case 'situation': return viewSituation(arg);
       case 'programme': return viewPlan();
       case 'memo': return viewMemo();
+      case 'amendes': return viewFines();
       default: return viewHome();
     }
   }
@@ -237,6 +238,25 @@
     };
   }
 
+  /* ---------- Amendes officielles ---------- */
+  function viewFines() {
+    const A = window.AMENDES, cats = [...new Set(A.R.map(r => r[0]))];
+    $app.innerHTML = `<h1 class="page-title">⚖️ Amendes et retraits de points</h1>
+    <p class="lead">Données officielles de la Sécurité routière (securite-routiere.gouv.fr), récupérées le ${A.fetched}. Chaque ligne renvoie vers sa page source.</p>
+    <div class="card fines-tools"><input id="fq" type="search" placeholder="Rechercher : téléphone, alcool, feu rouge…" aria-label="Rechercher une infraction">
+      <div class="filter">${['Tout'].concat(cats).map((c, i) => `<button class="chip ${i ? '' : 'active'}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+    <div class="card"><div class="scroll"><table class="tbl fines stack"><thead><tr><th>Infraction</th><th>Classe</th><th>Amende</th><th>Points</th><th>Autres sanctions</th><th>Source</th></tr></thead><tbody>
+    ${A.R.map(r => `<tr data-c="${esc(r[0])}" data-t="${esc((r[1] + ' ' + r[5]).toLowerCase())}"><td data-l="Infraction"><b>${esc(r[1])}</b></td><td data-l="Classe">${r[2] === 'Délit' ? '<span class="pill ko">Délit</span>' : esc(r[2])}</td><td data-l="Amende">${esc(r[3])}</td><td data-l="Points" class="pts">${esc(r[4])}</td><td data-l="Autres">${esc(r[5]) || '—'}</td><td data-l="Source"><a href="${A.SRC[r[6]].u}" target="_blank" rel="noopener">page du ${A.SRC[r[6]].d}</a></td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="muted">Amende : forfaitaire / minorée / majorée. « n.p. » = retrait de points non précisé sur la page officielle consultée. « — » = pas de retrait de points.</p></div>
+    <div class="memo-grid"><div class="card memo"><h3>Montants par classe</h3><table class="tbl"><thead><tr><th>Classe</th><th>Forfaitaire max.</th><th>Maximum</th></tr></thead><tbody>${A.CLASSES.map(c => `<tr><td>${c[0]}</td><td><b>${c[1]}</b></td><td>${c[2]}</td></tr>`).join('')}</tbody></table><p class="muted"><a href="${A.SRC.classes.u}" target="_blank" rel="noopener">Source</a></p></div>
+    <div class="card memo"><h3>Délais de paiement</h3><table class="tbl"><tr><td>Minorée</td><td><b>moins de 15 jours</b></td></tr><tr><td>Forfaitaire</td><td><b>de 16 à 45 jours</b></td></tr><tr><td>Majorée</td><td><b>au-delà de 45 jours</b></td></tr><tr><td>Paiement en ligne</td><td><b>+15 jours</b></td></tr></table><p class="muted">Payer, c'est reconnaître l'infraction. <a href="${A.SRC.payer.u}" target="_blank" rel="noopener">Source</a></p></div></div>`;
+    let cat = 'Tout';
+    const apply = () => { const q = document.getElementById('fq').value.toLowerCase().trim(); $app.querySelectorAll('.fines tbody tr').forEach(tr => { tr.hidden = !((cat === 'Tout' || tr.dataset.c === cat) && (!q || tr.dataset.t.includes(q))); }); };
+    document.getElementById('fq').oninput = apply;
+    $app.querySelectorAll('.chip').forEach(c => c.onclick = () => { cat = c.dataset.c; $app.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c)); apply(); });
+  }
+
   /* ---------- Chiffres clés ---------- */
   function viewMemo() {
     const G = [
@@ -244,7 +264,7 @@
       ['📏 Distances', [['Distance de sécurité', '2 secondes'], ['Temps de réaction', '≈ 1 s (dizaine × 3 en m)'], ['Distance d\'arrêt sol sec', '≈ (dizaine)² en m'], ['Sol mouillé / neige / verglas', 'freinage ×1,5 / ×3 / ×10'], ['Triangle de présignalisation', 'au moins 30 m'], ['Dépasser un vélo', '1 m en ville / 1,50 m hors agglo'], ['Feux de croisement / de route', '30 m / 100 m'], ['Stationnement avant passage piéton', 'interdit 5 m avant']]],
       ['🍷 Alcool & drogues', [['Taux légal', '0,5 g/l sang = 0,25 mg/l air'], ['Probatoire', '0,2 g/l = 0,1 mg/l'], ['Délit', '≥ 0,8 g/l = 0,4 mg/l'], ['Élimination', '0,10 à 0,15 g/l par heure'], ['Stupéfiants', 'délit, 6 points']]],
       ['🪪 Permis & points', [['Permis plein', '12 points'], ['Probatoire', '6 points, 3 ans (2 ans en AAC)'], ['Gain annuel', '+2 (ou +3 en AAC)'], ['Stage volontaire', '+4 points max, 1 fois/an'], ['Code (ETG)', '35/40, valable 5 ans'], ['Contrôle technique', 'avant 4 ans, puis tous les 2 ans'], ['Contre-visite', 'sous 2 mois'], ['Changement d\'adresse', '1 mois'], ['Constat amiable', '5 jours ouvrés']]],
-      ['⚖️ Sanctions', [['Téléphone en main, ceinture, oreillettes', '135 € · 3 pts'], ['Feu rouge, STOP', '135 € · 4 pts'], ['Refus de priorité piéton', '135 € · 6 pts'], ['Excès < 20 km/h', '68 € (135 € en ville) · 0 pt'], ['Excès 20-30 / 30-40 / 40-50', '2 / 3 / 4 pts'], ['Excès ≥ 50 km/h', '1 500 € · 6 pts'], ['Stationnement très gênant', '135 €'], ['Absence de gilet ou triangle', '135 €']]],
+      ['⚖️ Sanctions', [['Téléphone en main, ceinture, oreillettes', '135 € · 3 pts'], ['Feu rouge, STOP', '135 € · 4 pts'], ['Refus de priorité piéton', '135 € · 6 pts'], ['Excès < 20 km/h', '68 € (135 € si limite ≤ 50) · 1 pt'], ['Excès 20-30 / 30-40 / 40-50', '2 / 3 / 4 pts'], ['Excès ≥ 50 km/h', 'délit · 3 750 € · 6 pts'], ['Stationnement très gênant', '135 €'], ['Absence de gilet ou triangle', '135 €']]],
       ['⛑️ Secours', [['SAMU', '15'], ['Police / gendarmerie', '17'], ['Pompiers', '18'], ['Urgence européen', '112'], ['Sourds / malentendants', '114 (SMS)'], ['Massage cardiaque', '100 à 120 / min, 5 à 6 cm'], ['Bornes d\'appel autoroute', 'tous les 2 km']]],
       ['🔧 Véhicule', [['Profondeur des pneus', '1,6 mm minimum'], ['Pression des pneus', 'à froid, 1 fois par mois'], ['Remorque sans formation', '≤ 750 kg'], ['Formation B96', 'ensemble ≤ 4 250 kg'], ['Carte grise remorque', 'si PTAC > 500 kg'], ['Enfants', 'siège adapté jusqu\'à 10 ans'], ['Pause', 'toutes les 2 heures']]],
       ['🌱 Éco-conduite', [['Passer la vitesse (diesel)', '≈ 2 000 tr/min'], ['Passer la vitesse (essence)', '≈ 2 500 tr/min'], ['Conduite nerveuse', 'jusqu\'à +40 % de consommation'], ['Climatisation en ville', 'jusqu\'à +20 %'], ['130 → 120 km/h', '≈ −1 L/100 km']]],

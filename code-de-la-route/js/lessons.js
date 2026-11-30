@@ -53,9 +53,9 @@ window.LESSONS = {
 <tr><td>Limite générale</td><td>0,5 g/l</td><td>0,25 mg/l</td></tr>
 <tr><td>Permis probatoire / transport en commun</td><td>0,2 g/l</td><td>0,1 mg/l</td></tr>
 <tr><td>Délit</td><td>≥ 0,8 g/l</td><td>≥ 0,4 mg/l</td></tr></tbody></table>
-<p>Contravention : 135 €, 6 points. Délit : 4 500 €, 2 ans de prison, 6 points, suspension. Un verre standard ≈ 0,20 à 0,25 g/l ; l'élimination est d'environ 0,10–0,15 g/l par heure.</p>` },
+<p>Contravention : 135 €, 6 points. Délit (≥ 0,8 g/l) : jusqu'à 4 500 €, 3 ans de prison, 6 points, annulation possible du permis. Un verre standard ≈ 0,20 à 0,25 g/l ; l'élimination est d'environ 0,10–0,15 g/l par heure.</p>` },
     { title: 'Drogues et médicaments', body: `
-<p>Conduite après usage de stupéfiants : <b>délit</b>, 4 500 €, 2 ans, 6 points. Cumulé à l'alcool : 9 000 € et 3 ans.</p>
+<p>Conduite après usage de stupéfiants : <b>délit</b>, jusqu'à 9 000 € et 3 ans de prison, 6 points. Avec de l'alcool : 15 000 € et 5 ans.</p>
 <ul><li>🟡 Niveau 1 : soyez prudent</li><li>🟠 Niveau 2 : soyez très prudent, avis médical</li><li>🔴 Niveau 3 : ne pas conduire</li></ul>` },
     { title: 'Perception, fatigue et distractions', body: `
 <ul><li>Temps de réaction ≈ <b>1 s</b> (distance = dizaine × 3).</li>
@@ -115,15 +115,15 @@ window.LESSONS = {
 <li>Changement d'adresse : 1 mois.</li></ul>` },
     { title: 'Principales sanctions', body: `
 <table class="tbl"><thead><tr><th>Infraction</th><th>Points</th><th>Amende</th></tr></thead><tbody>
-<tr><td>Excès &lt; 20 km/h</td><td>0</td><td>68 € / 135 € en ville</td></tr>
+<tr><td>Excès &lt; 20 km/h</td><td>1</td><td>68 € / 135 € en ville</td></tr>
 <tr><td>Excès 20–30 km/h</td><td>2</td><td>135 €</td></tr>
 <tr><td>Excès 30–40 km/h</td><td>3</td><td>135 €</td></tr>
 <tr><td>Excès 40–50 km/h</td><td>4</td><td>135 €</td></tr>
-<tr><td>Excès ≥ 50 km/h</td><td>6</td><td>1 500 €</td></tr>
+<tr><td>Excès ≥ 50 km/h (délit)</td><td>6</td><td>jusqu'à 3 750 €</td></tr>
 <tr><td>Feu rouge / STOP</td><td>4</td><td>135 €</td></tr>
 <tr><td>Ceinture, téléphone</td><td>3</td><td>135 €</td></tr>
 <tr><td>Refus de priorité piéton</td><td>6</td><td>135 €</td></tr>
-<tr><td>Alcool (délit), stupéfiants, délit de fuite</td><td>6</td><td>4 500 € +</td></tr></tbody></table>` },
+<tr><td>Alcool (délit), stupéfiants, délit de fuite</td><td>6</td><td>4 500 € à 75 000 €</td></tr></tbody></table>` },
   ],
   P: [
     { title: 'Protéger – Alerter – Secourir', body: `
