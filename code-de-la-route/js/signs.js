@@ -87,6 +87,25 @@
     voyantFrein: wrap(`<rect x="6" y="6" width="88" height="88" rx="14" fill="#1b1b1b"/><circle cx="50" cy="50" r="20" fill="none" stroke="${R}" stroke-width="5"/><path d="M24 30 Q16 50 24 70 M76 30 Q84 50 76 70" fill="none" stroke="${R}" stroke-width="5"/>${text('!', 28, R, 60)}`),
     gilet: wrap(`<rect x="6" y="6" width="88" height="88" rx="14" fill="#eef"/><path d="M30 20 L40 20 Q50 32 60 20 L70 20 L80 40 L72 44 V82 H28 V44 L20 40 Z" fill="#c8ff00" stroke="${K}" stroke-width="2"/><path d="M28 56 H72 M28 68 H72" stroke="#ccc" stroke-width="5"/>`),
     triangleSignalisation: wrap(`<rect x="6" y="6" width="88" height="88" rx="14" fill="#eef"/><path d="M50 14 L88 82 H12 Z" fill="${R}"/><path d="M50 32 L74 74 H26 Z" fill="#eef"/>`),
+
+    travaux: triangle(`<path d="M36 74 L46 52 M46 52 L56 60 L60 74 M44 44 L58 50" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="44" cy="38" r="4" fill="${K}"/><path d="M60 74 H72 L66 64 Z" fill="${K}"/>`),
+    tramway: triangle(`<rect x="36" y="40" width="28" height="26" rx="4" fill="${K}"/><rect x="40" y="44" width="20" height="9" fill="${W}"/><path d="M50 40 V32 M42 32 H58" stroke="${K}" stroke-width="3"/><path d="M38 72 H62" stroke="${K}" stroke-width="3"/>`),
+    ventLateral: triangle(`<path d="M34 66 Q46 52 40 40 M40 40 L48 46 M40 40 L38 50" stroke="${K}" stroke-width="4" fill="none"/><path d="M50 70 L64 46 L66 70 Z" fill="${K}"/>`),
+    chuteePierres: triangle(`<path d="M30 74 L46 38 L70 74 Z" fill="${K}"/><circle cx="62" cy="48" r="4" fill="${K}"/><circle cx="66" cy="58" r="3" fill="${K}"/>`),
+    croisementTram: wrap(`<rect x="4" y="4" width="92" height="92" fill="${W}" stroke="${K}" stroke-width="3"/><rect x="34" y="20" width="32" height="40" rx="4" fill="${K}"/><rect x="38" y="26" width="24" height="12" fill="${W}"/>${text('TRAM', 16, K, 84)}`),
+    hauteurLimitee: roundRed(`<path d="M50 22 L42 32 H58 Z M50 78 L42 68 H58 Z" fill="${K}"/>${text('3,5m', 20, K, 57)}`),
+    poidsLimite: roundRed(text('5,5t', 24, K, 59)),
+    tunnel: square(`<path d="M18 82 V52 Q18 24 50 24 Q82 24 82 52 V82 H66 V56 Q66 40 50 40 Q34 40 34 56 V82 Z" fill="${W}"/>`),
+    voieBus: square(`<rect x="22" y="28" width="56" height="38" rx="6" fill="${W}"/><rect x="28" y="34" width="44" height="14" fill="${B}"/><circle cx="34" cy="70" r="5" fill="${W}"/><circle cx="66" cy="70" r="5" fill="${W}"/>${text('BUS', 13, W, 88)}`),
+    zoneBleue: wrap(`<rect x="4" y="10" width="92" height="80" rx="6" fill="${W}" stroke="#888" stroke-width="2"/><circle cx="50" cy="42" r="22" fill="${R}"/><circle cx="50" cy="42" r="16" fill="${B}"/><path d="M36 56 L64 28" stroke="${R}" stroke-width="6"/>${text('ZONE BLEUE', 11, B, 82)}`),
+    cedezCycliste: wrap(`<path d="M10 14 Q8 8 14 8 H86 Q92 8 90 14 L52 82 Q50 86 48 82 Z" fill="${W}" stroke="${R}" stroke-width="5"/><circle cx="38" cy="36" r="7" fill="none" stroke="${K}" stroke-width="2.5"/><circle cx="62" cy="36" r="7" fill="none" stroke="${K}" stroke-width="2.5"/><path d="M38 36 L46 26 H58 L62 36 M46 26 L50 36 L58 26" stroke="${K}" stroke-width="2.5" fill="none"/><path d="M42 56 H58 M52 50 L58 56 L52 62" stroke="${G}" stroke-width="3.5" fill="none"/>`),
+    peage: square(`<rect x="18" y="40" width="64" height="40" fill="${W}"/><path d="M18 40 L50 20 L82 40" fill="${W}"/>${text('PÉAGE', 13, B, 66)}`),
+    vitesseConseillee: square(text('70', 40, W, 64)),
+    feuJauneClignotantPN: wrap(`<rect x="6" y="20" width="88" height="60" rx="10" fill="${K}"/><circle cx="30" cy="50" r="13" fill="${R}"><animate attributeName="opacity" values="1;0.15;1" dur="1s" repeatCount="indefinite"/></circle><circle cx="70" cy="50" r="13" fill="${R}"><animate attributeName="opacity" values="0.15;1;0.15" dur="1s" repeatCount="indefinite"/></circle>`),
+    voyantMoteur: wrap(`<rect x="6" y="6" width="88" height="88" rx="14" fill="#1b1b1b"/><path d="M22 40 H34 V32 H56 V40 H66 L72 34 H80 V66 H72 L66 60 H60 L54 68 H34 V56 H22 Z" fill="#ffa000"/>`),
+    voyantAirbag: wrap(`<rect x="6" y="6" width="88" height="88" rx="14" fill="#1b1b1b"/><circle cx="40" cy="28" r="7" fill="${R}"/><path d="M36 38 L32 62 H48 L56 78" stroke="${R}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="66" cy="50" r="14" fill="${R}"/>`),
+    voyantPression: wrap(`<rect x="6" y="6" width="88" height="88" rx="14" fill="#1b1b1b"/><path d="M24 34 Q20 50 26 70 H74 Q80 50 76 34" fill="none" stroke="#ffa000" stroke-width="5"/><path d="M28 78 H72" stroke="#ffa000" stroke-width="4" stroke-dasharray="6 4"/>${text('!', 26, '#ffa000', 62)}`),
+    feuxDetresse: wrap(`<rect x="6" y="6" width="88" height="88" rx="14" fill="#1b1b1b"/><path d="M50 20 L82 76 H18 Z" fill="none" stroke="${R}" stroke-width="6"/><path d="M50 38 L66 66 H34 Z" fill="none" stroke="${R}" stroke-width="5"/>`),
   };
 
   window.SIGNS = S;

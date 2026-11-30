@@ -54,7 +54,7 @@
       else trees(ctx, [[80, 100, 38], [260, 70, 30], [470, 110, 40], [700, 80, 34], [890, 120, 36], [120, 440, 34], [380, 460, 40], [620, 430, 30], [860, 450, 38]]);
       ctx.fillStyle = C.road; ctx.fillRect(0, 200, W, 140);
       if (o.city) { ctx.fillStyle = '#d3d5db'; ctx.fillRect(0, 170, W, 30); ctx.fillRect(0, 340, W, 34); ctx.fillStyle = C.curb; ctx.fillRect(0, 198, W, 3); ctx.fillRect(0, 339, W, 3); }
-      if (o.continuous) { ctx.fillStyle = C.line; ctx.fillRect(0, 268, W, 4); } else dashed(ctx, 0, 270, W, 270);
+      if (o.continuous) { ctx.fillStyle = C.line; ctx.fillRect(0, 268, W, 4); } else if (o.contTo) { ctx.fillStyle = C.line; ctx.fillRect(0, 268, o.contTo, 4); dashed(ctx, o.contTo, 270, W, 270); } else dashed(ctx, 0, 270, W, 270);
       if (!o.city) { ctx.fillStyle = C.line; ctx.fillRect(0, 204, W, 3); ctx.fillRect(0, 333, W, 3); }
     },
     highway(ctx) {
@@ -89,17 +89,22 @@
       if (m.dir === 'v') for (let y = m.y; y < m.y + m.h; y += 22) ctx.fillRect(m.x, y, m.w, 12);
       else for (let x = m.x; x < m.x + m.w; x += 22) ctx.fillRect(x, m.y, 12, m.h);
     },
+    rails(ctx, m) {
+      ctx.fillStyle = '#6b5a45'; for (let y = 0; y < H; y += 16) ctx.fillRect(m.x - 18, y, 36, 6);
+      ctx.fillStyle = '#c9ccd2'; ctx.fillRect(m.x - 11, 0, 4, H); ctx.fillRect(m.x + 7, 0, 4, H);
+    },
+    cones(ctx, m) { m.pts.forEach(([x, y]) => { ctx.fillStyle = '#ff7a00'; ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 8, y + 7); ctx.lineTo(x - 8, y + 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(x - 4, y - 1, 8, 3); }); },
     stopline(ctx, m) { ctx.fillStyle = C.line; ctx.fillRect(m.x, m.y, m.w, m.h); },
   };
 
   /* ---------- Véhicules et usagers ---------- */
-  const SIZES = { car: [46, 24], truck: [100, 32], bus: [96, 32], moto: [28, 12], bike: [26, 8], ambulance: [56, 26] };
+  const SIZES = { train: [340, 32], tram: [160, 30], tractor: [40, 28], car: [46, 24], truck: [100, 32], bus: [96, 32], moto: [28, 12], bike: [26, 8], ambulance: [56, 26] };
   function drawVehicle(ctx, e, t) {
     const [L, Wd] = SIZES[e.type] || SIZES.car;
     const col = e.color || '#d23b3b';
     // corps
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-L / 2 + 3, -Wd / 2 + 4, L, Wd);
-    ctx.fillStyle = e.type === 'bus' ? '#f5c518' : e.type === 'ambulance' ? '#f4f4f4' : col;
+    ctx.fillStyle = e.type === 'bus' ? '#f5c518' : e.type === 'ambulance' ? '#f4f4f4' : e.type === 'train' ? '#3a4f7a' : e.type === 'tram' ? '#e8f4f2' : e.type === 'tractor' ? '#3c8c3c' : col;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-L / 2, -Wd / 2, L, Wd, e.type === 'bike' ? 3 : 7) : ctx.rect(-L / 2, -Wd / 2, L, Wd); ctx.fill();
     if (e.type === 'bike' || e.type === 'moto') {
       ctx.fillStyle = e.type === 'bike' ? '#ffb020' : '#222'; ctx.beginPath(); ctx.arc(0, 0, e.type === 'bike' ? 6 : 7, 0, 7); ctx.fill();
@@ -107,6 +112,8 @@
     }
     // vitres
     ctx.fillStyle = 'rgba(20,30,50,.75)';
+    if (e.type === 'train' || e.type === 'tram') { ctx.fillStyle = e.type === 'train' ? '#d6e0f0' : '#1aa39a'; for (let x = -L / 2 + 10; x < L / 2 - 10; x += 20) { ctx.fillRect(x, -Wd / 2 + 3, 12, 5); ctx.fillRect(x, Wd / 2 - 8, 12, 5); } ctx.fillStyle = e.type === 'train' ? '#e33' : '#1aa39a'; ctx.fillRect(L / 2 - 8, -Wd / 2, 8, Wd); ctx.fillRect(-L / 2, -Wd / 2, 8, Wd); return; }
+    if (e.type === 'tractor') { ctx.fillStyle = '#222'; ctx.fillRect(-L / 2 - 2, -Wd / 2 - 4, 16, 6); ctx.fillRect(-L / 2 - 2, Wd / 2 - 2, 16, 6); ctx.fillStyle = 'rgba(20,30,50,.75)'; ctx.fillRect(-6, -8, 12, 16); if (Math.floor(t * 3) % 2) { ctx.fillStyle = '#ffa000'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fill(); } return; }
     if (e.type === 'truck') { ctx.fillStyle = '#e6e6e6'; ctx.fillRect(-L / 2, -Wd / 2, L - 26, Wd); ctx.fillStyle = 'rgba(20,30,50,.75)'; ctx.fillRect(L / 2 - 14, -Wd / 2 + 4, 8, Wd - 8); }
     else if (e.type === 'bus') { for (let x = -L / 2 + 8; x < L / 2 - 14; x += 14) { ctx.fillRect(x, -Wd / 2 + 2, 10, 5); ctx.fillRect(x, Wd / 2 - 7, 10, 5); } ctx.fillRect(L / 2 - 10, -Wd / 2 + 4, 6, Wd - 8); ctx.fillStyle = '#111'; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'center'; ctx.fillText('ÉCOLE', -6, 4); }
     else { ctx.fillRect(L * .12, -Wd / 2 + 3, L * .2, Wd - 6); ctx.fillRect(-L * .36, -Wd / 2 + 4, L * .14, Wd - 8); }
@@ -143,6 +150,12 @@
   function drawLight(ctx, o, t) {
     const st = stateAt(o.states, t);
     ctx.save(); ctx.translate(o.x, o.y);
+    if (o.kind === 'pn') {
+      ctx.fillStyle = '#111'; ctx.fillRect(-28, -14, 56, 28); ctx.fillStyle = '#fff'; ctx.fillRect(-2, 14, 4, 30);
+      const on = st === 'on', k = Math.floor(t * 3) % 2;
+      [[-14, k], [14, 1 - k]].forEach(([x, a]) => { ctx.fillStyle = on && a ? '#ff2b2b' : '#3a1a1a'; if (on && a) { ctx.shadowColor = '#f00'; ctx.shadowBlur = 18; } ctx.beginPath(); ctx.arc(x, 0, 9, 0, 7); ctx.fill(); ctx.shadowBlur = 0; });
+      ctx.restore(); return;
+    }
     ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-13, -36, 26, 72, 6) : ctx.rect(-13, -36, 26, 72); ctx.fill();
     [['red', '#ff2b2b', -22], ['orange', '#ffa000', 0], ['green', '#22d36b', 22]].forEach(([n, c, y]) => {
       ctx.fillStyle = st === n ? c : '#333'; if (st === n) { ctx.shadowColor = c; ctx.shadowBlur = 18; }
@@ -196,6 +209,16 @@
       (sc.lights || []).forEach(l => drawLight(ctx, l, t));
       (sc.signs || []).forEach(s => { const im = imgCache[s.sign]; if (im && im.complete) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 8; ctx.drawImage(im, s.x - (s.size || 56) / 2, s.y - (s.size || 56) / 2, s.size || 56, s.size || 56); ctx.restore(); } });
 
+      if (sc.tunnel) {
+        const x1 = sc.tunnel.x1;
+        ctx.fillStyle = '#6e6658'; ctx.fillRect(x1, 0, W - x1, 196); ctx.fillRect(x1, 344, W - x1, H - 344);
+        ctx.fillStyle = 'rgba(8,10,18,.62)'; ctx.fillRect(x1, 196, W - x1, 148);
+        ctx.fillStyle = '#4a4438'; ctx.fillRect(x1 - 14, 180, 14, 180);
+        for (let x = x1 + 40; x < W; x += 90) { ctx.fillStyle = '#ffd98a'; ctx.shadowColor = '#ffcc66'; ctx.shadowBlur = 12; ctx.fillRect(x, 200, 22, 4); ctx.shadowBlur = 0; }
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ents.forEach(({ e, i, p }) => { if (p[0] < x1 - 30 || !['car', 'truck'].includes(e.type)) return; const a = heads[i] || 0; const g = ctx.createRadialGradient(p[0], p[1], 8, p[0], p[1], 150); g.addColorStop(0, 'rgba(255,245,200,.45)'); g.addColorStop(1, 'rgba(255,245,200,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.arc(p[0], p[1], 150, a - .3, a + .3); ctx.fill(); });
+        ctx.restore();
+      }
       // météo / nuit
       const fx = sc.fx || {};
       if (fx.night) {
@@ -426,6 +449,106 @@
       ],
       q: 'Par temps de pluie, la distance de sécurité doit être :', c: ['Réduite à 1 seconde', 'D\'au moins 2 secondes, et augmentée', 'Sans importance avec l\'ABS'], a: [1],
       e: 'La distance de sécurité est d\'au moins 2 secondes ; par temps de pluie la distance de freinage augmente : j\'augmente encore l\'écart.',
+    },
+    {
+      id: 'passage-niveau', theme: 'R', title: 'Passage à niveau', layout: 'straight', hud: 'Hors agglomération · 80 km/h',
+      qAt: 2.4, dur: 9, captions: [[0.2, 'Vous approchez d\'un passage à niveau…'], [1.3, 'Les feux rouges se mettent à clignoter !'], [2.5, ''], [3.6, 'Arrêt absolu : un train arrive']],
+      marks: [{ type: 'rails', x: 640 }],
+      lights: [{ kind: 'pn', x: 572, y: 380, states: [[0, 'off'], [1.2, 'on'], [7.2, 'off']] }],
+      signs: [{ sign: 'passageNiveau', x: 300, y: 380, size: 52 }],
+      entities: [
+        { ego: true, type: 'car', color: '#2f5bea', path: [[-60, 305, 0], [400, 305, 2.4], [560, 305, 3.5], [560, 305, 7.3], [1020, 305, 9]], brake: [[2.4, 7.3]] },
+        { type: 'train', path: [[640, -420, 3.2], [640, 980, 6.8]], from: 3.2 },
+      ],
+      q: 'Les feux rouges clignotent, les barrières ne sont pas encore baissées. Je :', c: ['Accélère pour passer avant les barrières', 'M\'arrête avant le passage à niveau', 'Passe lentement en regardant à gauche et à droite'], a: [1],
+      e: 'Les feux rouges clignotants imposent l\'arrêt absolu, même si les barrières ne sont pas encore abaissées. Je ne m\'engage jamais si je ne peux pas dégager le passage.',
+    },
+    {
+      id: 'tourner-gauche', theme: 'C', title: 'Tourner à gauche', layout: 'cross', opts: { city: true }, hud: 'Agglomération · 50 km/h',
+      qAt: 2.6, dur: 7.6, captions: [[0.2, 'Vous voulez tourner à gauche, un véhicule arrive en face…'], [2.7, ''], [3.0, 'Je laisse passer le véhicule d\'en face, puis je tourne']],
+      entities: [
+        { ego: true, type: 'car', color: '#2f5bea', path: [[510, 620, 0], [505, 340, 2.6], [500, 300, 3.0], [500, 300, 4.5], [488, 262, 5.0], [455, 244, 5.4], [380, 240, 5.9], [-60, 240, 7.6]], brake: [[2.2, 4.5]], blink: { side: 'left', r: [[0.5, 5.4]] } },
+        { type: 'car', color: '#d23b3b', path: [[450, -60, 0], [450, 180, 2.6], [450, 620, 4.4]] },
+      ],
+      q: 'Pour tourner à gauche, je dois :', c: ['Passer avant lui, j\'ai mis mon clignotant', 'Céder le passage au véhicule qui arrive en face', 'Me placer près de l\'axe de la chaussée'], a: [1, 2],
+      e: 'Je me rapproche de l\'axe médian et je cède le passage aux véhicules venant en face, dont je coupe la trajectoire. Le clignotant ne donne aucune priorité.',
+    },
+    {
+      id: 'tramway', theme: 'U', title: 'Traversée de tramway', layout: 'cross', opts: { city: true }, hud: 'Agglomération · 50 km/h',
+      qAt: 2.2, dur: 7.6, captions: [[0.2, 'Des rails de tramway traversent l\'intersection…'], [2.3, ''], [2.8, 'Le tramway est prioritaire : je m\'arrête']],
+      marks: [{ type: 'rails', x: 480 }],
+      signs: [{ sign: 'tramway', x: 340, y: 380, size: 50 }],
+      entities: [
+        { ego: true, type: 'car', color: '#2f5bea', path: [[-60, 300, 0], [290, 300, 2.2], [375, 300, 3.0], [375, 300, 5.6], [1020, 300, 7.6]], brake: [[2.2, 5.6]] },
+        { type: 'tram', path: [[480, -200, 0.4], [480, 740, 5.4]] },
+      ],
+      q: 'Un tramway arrive. En règle générale :', c: ['Le tramway est prioritaire', 'J\'ai la priorité car il vient de ma gauche', 'Je passe s\'il ralentit'], a: [0],
+      e: 'Le tramway bénéficie en règle générale de la priorité. Il ne peut ni dévier ni s\'arrêter rapidement.',
+    },
+    {
+      id: 'travaux', theme: 'R', title: 'Chantier avec circulation alternée', layout: 'straight', hud: 'Zone de travaux',
+      qAt: 2.0, dur: 7.8, captions: [[0.2, 'Une zone de travaux réduit la route à une voie…'], [2.1, ''], [2.6, 'Feu rouge : j\'attends mon tour']],
+      marks: [{ type: 'cones', pts: [[500, 280], [540, 280], [580, 280], [620, 280], [660, 280], [700, 280], [740, 280], [780, 280], [500, 332], [780, 332]] }],
+      lights: [{ x: 470, y: 380, states: [[0, 'red'], [4.6, 'green']] }],
+      signs: [{ sign: 'travaux', x: 250, y: 380, size: 52 }],
+      entities: [
+        { ego: true, type: 'car', color: '#2f5bea', path: [[-60, 305, 0], [330, 305, 2.0], [430, 305, 2.8], [430, 305, 4.8], [510, 240, 5.4], [780, 240, 6.4], [880, 305, 7.0], [1020, 305, 7.8]], brake: [[2.0, 4.8]] },
+        { type: 'car', color: '#c45a2a', path: [[1100, 235, 0], [-100, 235, 4.2]] },
+        { type: 'ped', color: '#ff8c00', path: [[600, 310, 0], [700, 312, 8]] },
+      ],
+      q: 'Dans cette zone de travaux, je :', c: ['Respecte le feu de chantier même s\'il paraît inutile', 'Passe car la voie d\'en face est libre', 'Réduis ma vitesse et fais attention aux ouvriers'], a: [0, 2],
+      e: 'La signalisation temporaire prime sur la signalisation permanente. Je respecte l\'alternat et je ralentis : des ouvriers travaillent à proximité.',
+    },
+    {
+      id: 'ligne-continue', theme: 'C', title: 'Tracteur et ligne continue', layout: 'straight', opts: { contTo: 700 }, hud: 'Hors agglomération · 80 km/h',
+      qAt: 2.2, dur: 7.4, captions: [[0.2, 'Un tracteur roule lentement, la ligne est continue…'], [2.3, ''], [2.7, 'J\'attends la ligne discontinue pour dépasser']],
+      entities: [
+        { ego: true, type: 'car', color: '#2f5bea', path: [[-60, 305, 0], [420, 305, 2.2], [590, 305, 5.0], [660, 248, 5.8], [900, 248, 6.6], [1020, 305, 7.2]], blink: { side: 'left', r: [[4.6, 5.6]] } },
+        { type: 'tractor', path: [[380, 305, 0], [800, 305, 7]] },
+      ],
+      q: 'La ligne est continue. Je :', c: ['Dépasse rapidement le tracteur', 'Reste derrière jusqu\'à une ligne discontinue', 'Chevauche la ligne pour mieux voir'], a: [1],
+      e: 'Une ligne continue ne doit être ni franchie ni chevauchée, même pour dépasser un véhicule lent.',
+    },
+    {
+      id: 'panne-autoroute', theme: 'P', title: 'Panne sur autoroute', layout: 'highway', hud: 'Autoroute',
+      qAt: 3.2, dur: 7.4, captions: [[0.2, 'Votre moteur faiblit, vous devez vous arrêter…'], [3.3, ''], [3.7, 'Feux de détresse, gilet enfilé, on passe derrière la glissière']],
+      entities: [
+        { ego: true, type: 'car', color: '#2f5bea', path: [[-60, 350, 0], [250, 360, 1.6], [420, 425, 2.8], [450, 428, 3.2], [450, 428, 8]], hazard: [[1.2, 8]], brake: [[1.6, 3.2]] },
+        { type: 'ped', color: '#c8ff00', path: [[452, 450, 3.8], [452, 470, 4.4], [470, 512, 5.4]], from: 3.8 },
+        { type: 'ped', color: '#c8ff00', path: [[436, 450, 4.1], [436, 470, 4.7], [420, 515, 5.8]], from: 4.1 },
+        { type: 'truck', path: [[-200, 350, 1.0], [1200, 350, 5.0]] },
+        { type: 'car', color: '#d0a42a', path: [[-60, 270, 2.0], [1100, 270, 5.0]] },
+      ],
+      q: 'Je m\'arrête sur la bande d\'arrêt d\'urgence. Je dois :', c: ['Allumer mes feux de détresse', 'Enfiler mon gilet avant de sortir', 'Attendre les secours dans le véhicule avec les passagers'], a: [0, 1],
+      e: 'Feux de détresse, gilet enfilé à bord, sortie côté droit. Tout le monde se met à l\'abri derrière la glissière, puis on alerte via une borne ou le 112.',
+    },
+    {
+      id: 'corridor', theme: 'U', title: 'Couloir de secours', layout: 'highway', hud: 'Autoroute · bouchon',
+      qAt: 1.4, dur: 6.6, captions: [[0.2, 'Bouchon : une sirène approche par l\'arrière…'], [1.5, ''], [1.8, 'Gauche → à gauche, les autres → à droite']],
+      entities: [
+        { ego: true, type: 'car', color: '#2f5bea', path: [[420, 270, 0], [420, 270, 1.6], [420, 290, 2.4], [420, 290, 6.6]] },
+        { type: 'car', color: '#9a5a7d', path: [[300, 190, 0], [300, 190, 1.6], [300, 172, 2.4], [300, 172, 7]] },
+        { type: 'car', color: '#4b8b6b', path: [[520, 190, 0], [520, 190, 1.7], [520, 172, 2.5], [520, 172, 7]] },
+        { type: 'car', color: '#8a6d3b', path: [[680, 190, 0], [680, 190, 1.8], [680, 172, 2.6], [680, 172, 7]] },
+        { type: 'car', color: '#5a7d9a', path: [[560, 270, 0], [560, 270, 1.6], [560, 290, 2.4], [560, 290, 7]] },
+        { type: 'car', color: '#c45a2a', path: [[260, 270, 0], [260, 270, 1.7], [260, 290, 2.5], [260, 290, 7]] },
+        { type: 'truck', path: [[340, 350, 0], [340, 350, 1.6], [340, 366, 2.4], [340, 366, 7]] },
+        { type: 'car', color: '#6c757d', path: [[620, 350, 0], [620, 350, 1.6], [620, 366, 2.4], [620, 366, 7]] },
+        { type: 'ambulance', path: [[-200, 231, 2.4], [1200, 231, 6.4]], from: 2.4 },
+      ],
+      q: 'Bouchon sur autoroute. Je suis sur la voie du milieu et une ambulance arrive. Je :', c: ['Me décale vers la gauche', 'Me décale vers la droite pour ouvrir un couloir', 'Roule sur la bande d\'arrêt d\'urgence'], a: [1],
+      e: 'Le corridor de secours se forme entre la voie de gauche et les autres : ceux de gauche se décalent à gauche, tous les autres à droite.',
+    },
+    {
+      id: 'tunnel', theme: 'R', title: 'Entrée dans un tunnel', layout: 'straight', hud: 'Tunnel · 70 km/h', tunnel: { x1: 470 },
+      qAt: 2.2, dur: 6.6, captions: [[0.2, 'Vous approchez d\'un tunnel…'], [2.3, '']],
+      signs: [{ sign: 'tunnel', x: 330, y: 385, size: 52 }],
+      entities: [
+        { ego: true, type: 'car', color: '#2f5bea', path: [[-60, 305, 0], [1020, 305, 6.6]] },
+        { type: 'car', color: '#c45a2a', path: [[260, 305, 0], [1200, 305, 6.0]] },
+      ],
+      q: 'J\'entre dans le tunnel. Je dois :', c: ['Allumer mes feux de croisement', 'Respecter les distances de sécurité', 'Faire demi-tour si la circulation ralentit'], a: [0, 1],
+      e: 'Feux de croisement obligatoires dans les tunnels, distances de sécurité respectées (souvent matérialisées), demi-tour et arrêt interdits.',
     },
   ];
   window.SceneEngine = { createPlayer, W, H };
